@@ -161,7 +161,7 @@ Task Defects DevBuild, {
 Task Analyze ParseWindowsPowerShell, {
     # The tests are left out: Pester's BeforeAll scoping reads as unused variables
     $findings = foreach ($path in 'Private', 'Public', 'prefix.ps1') {
-        Invoke-ScriptAnalyzer -Path "$SourceRoot/$path" -Recurse -Severity Warning, Error
+        Invoke-ScriptAnalyzer -Path "$SourceRoot/$path" -Recurse -Settings "$PSScriptRoot/PSScriptAnalyzerSettings.psd1"
     }
 
     if ($findings) {

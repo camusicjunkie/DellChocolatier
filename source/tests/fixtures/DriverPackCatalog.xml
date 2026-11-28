@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic: shaped like Dell's DriverPackCatalog.xml (schema 2.3), not Dell's data. Hashes are fake. -->
+<DriverPackManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" baseLocation="downloads.dell.com" dateTime="2026-11-24T05:05:54" releaseID="TEST1" version="2026.11.04" schemaVersion="2.3" baseLocationAccessProtocols="HTTP FTP" xmlns="openmanage/cm/dm">
+  <!-- Current Win11 pack for two SKUs of the 2024 Latitude 5550 -->
+  <DriverPackage format="exe" hashMD5="00" size="3861066952" dateTime="2026-11-06T00:05:09" vendorVersion="1.0" dellVersion="A13" path="FOLDER14993579M/1/Latitude-5550-H0JF6_Win11_1.0_A13.exe" releaseID="H0JF6" type="win">
+    <Name><Display lang="en"><![CDATA[Latitude-5550-H0JF6_Win11_1.0_A13.exe]]></Display></Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" />
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Model systemID="0CB9" name="Latitude 5550" />
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Model systemID="0CBC" name="Latitude 5550" />
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=H0JF6" />
+    <Cryptography>
+      <Hash algorithm="MD5">00</Hash>
+      <Hash algorithm="SHA256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</Hash>
+    </Cryptography>
+  </DriverPackage>
+  <!-- The revision it superseded, listing only one SKU -->
+  <DriverPackage format="exe" hashMD5="00" size="3500000000" dateTime="2026-08-01T00:00:00" vendorVersion="1.0" dellVersion="A12" path="FOLDER14000000M/1/Latitude-5550-X1Y2Z_Win11_1.0_A12.exe" releaseID="X1Y2Z" type="win">
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osArch="x64" />
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Model systemID="0CB9" name="Latitude 5550" />
+      </Brand>
+    </SupportedSystems>
+    <Cryptography>
+      <Hash algorithm="SHA256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB</Hash>
+    </Cryptography>
+  </DriverPackage>
+  <!-- Win10 pack for the same machine, with a space in its path -->
+  <DriverPackage format="cab" hashMD5="00" size="1200000000" dateTime="2025-05-01T00:00:00" vendorVersion="1.0" dellVersion="A05" path="FOLDER12000000M/1/Latitude 5550 Win10 A05.CAB" releaseID="W10AB" type="win">
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows10" osArch="x64" />
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Model systemID="0CB9" name="Latitude 5550" />
+      </Brand>
+    </SupportedSystems>
+    <Cryptography>
+      <Hash algorithm="SHA256">CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC</Hash>
+    </Cryptography>
+  </DriverPackage>
+  <!-- The 2015-era E5550 pack, which also names a "Latitude 5550" with a different systemID -->
+  <DriverPackage format="cab" hashMD5="00" size="900000000" dateTime="2019-01-01T00:00:00" vendorVersion="1.0" dellVersion="A08" path="FOLDER05000000M/1/E5550_5550-win10-A08-1WRN9.CAB" releaseID="1WRN9" type="win">
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows10" osArch="x64" />
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Model systemID="062C" name="Latitude E5550" />
+        <Model systemID="0646" name="Latitude 5550" />
+      </Brand>
+    </SupportedSystems>
+    <Cryptography>
+      <Hash algorithm="SHA256">DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD</Hash>
+    </Cryptography>
+  </DriverPackage>
+  <!-- WinPE packs list no systems -->
+  <DriverPackage format="cab" hashMD5="00" size="400000000" dateTime="2026-03-01T00:00:00" vendorVersion="1.0" dellVersion="A02" path="FOLDER13000000M/1/WinPE11.0-Drivers-A02-PE11A.cab" releaseID="PE11A" type="winpe">
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="winpe11x" osArch="x64" />
+    </SupportedOperatingSystems>
+    <Cryptography>
+      <Hash algorithm="SHA256">EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE</Hash>
+    </Cryptography>
+  </DriverPackage>
+  <!-- An ARM64 pack -->
+  <DriverPackage format="exe" hashMD5="00" size="2000000000" dateTime="2026-10-01T00:00:00" vendorVersion="1.0" dellVersion="A03" path="FOLDER14500000M/1/Latitude-7455-ARM01_Win11_1.0_A03.exe" releaseID="ARM01" type="win">
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osArch="ARM64" />
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Model systemID="0D01" name="Latitude 7455" />
+      </Brand>
+    </SupportedSystems>
+    <Cryptography>
+      <Hash algorithm="SHA256">FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF</Hash>
+    </Cryptography>
+  </DriverPackage>
+</DriverPackManifest>

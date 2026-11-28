@@ -1,10 +1,84 @@
 # DellChocolatier
 
+A chocolatier turns raw chocolate into finished pieces; this module turns Dell driver packs into
+Chocolatey packages. It finds the right pack for a machine in Dell's driver pack catalog, verifies
+it against the hash and signature Dell publishes, and renders a package whose install script
+stages the drivers safely and reports, rather than takes, the restart.
+
+```powershell
+Get-DellSystem |
+    Get-DellDriverPack -Latest |
+    New-DellChocolateyPackage -BaseUrl https://proget.example.com/endpoints/dell/content -OutputPath D:\Packages -Pack |
+    Publish-DellChocolateyPackage -Source https://proget.example.com/nuget/choco/
+```
+
 ## Installation
+
+After the first release:
 
 ```powershell
 Install-Module -Name DellChocolatier -Scope CurrentUser
 ```
+
+Until then, build it from source (see [Building](#building)) and import
+`build/DellChocolatier/<version>/DellChocolatier.psd1`. Windows only, on Windows PowerShell 5.1 or
+PowerShell 7. Packing and pushing need [Chocolatey CLI](https://chocolatey.org/install) 2.x.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `Get-DellSystem` | Reads a computer's SystemSKUNumber (Dell's systemID), model, Windows release and architecture, locally or over a CIM session |
+| `Save-DellCatalog` | Downloads `DriverPackCatalog.cab` over HTTPS, refuses it unless Dell signed it, extracts and caches the XML |
+| `Get-DellDriverPack` | Finds packs by systemID (or model name), operating system and architecture; `-Latest` keeps the newest |
+| `Save-DellDriverPack` | Downloads packs and keeps them only if their SHA256 matches the catalog; re-verifies copies already on disk |
+| `Expand-DellDriverPack` | Extracts a `.cab` pack with `expand.exe`, or a Dell-signed `.exe` pack with `/s /e=`, and checks INFs came out |
+| `New-DellChocolateyPackage` | Renders and optionally packs a package per driver pack, downloading from an internal URL or with the pack embedded |
+| `New-DellCommandUpdatePackage` | Renders a package that runs Dell Command \| Update's `dcu-cli /applyUpdates` instead of a fixed pack |
+| `Publish-DellChocolateyPackage` | Runs `choco push` to a feed, one result row per package |
+
+Every command that downloads, writes or runs something supports `-WhatIf`. `Get-Help <command> -Full`
+has examples for each.
+
+## What a driver pack package does
+
+`New-DellChocolateyPackage` names the package after Chocolatey's conventions
+(`dell-latitude-5550-win11-driverpack`) and versions it from Dell's (`1.0` `A13` becomes `1.0.13`),
+so each Dell revision upgrades the last. Its install script:
+
+1. **Refuses the wrong machine.** It throws unless the computer's SystemSKUNumber is one of the
+   pack's systemIDs. Model names are not enough: Dell's catalog lists a 2015 "Latitude 5550"
+   (systemID `0646`) and the 2024 one (`0CB9`, `0CBC`) under the same name.
+2. **Gets the pack with its hash checked.** From `-BaseUrl` with `Get-ChocolateyWebFile` and
+   `ChecksumType sha256`, or from inside the package with `-Embed`, where the script checks the same
+   SHA256 itself.
+3. **Extracts and stages the drivers.** It extracts to a short folder under `%SystemDrive%` to stay
+   under MAX_PATH, then runs `pnputil /add-driver <inf> /install` one INF at a time. Exit code 259
+   (no matching device, or already up to date) counts as success. A failing INF is a warning; only
+   every INF failing fails the package.
+4. **Reports the restart.** pnputil's 3010 or 1641 makes the package exit 3010. It never restarts the
+   computer: the management agent (Chocolatey Central Management, Intune, your RMM) decides when.
+
+Uninstalling leaves the drivers in place, because removing them could leave devices with no driver.
+
+`New-DellCommandUpdatePackage` is the alternative for machines that can reach Dell: rather than a
+pinned set of drivers, it applies whatever Dell currently lists for the model with
+`-reboot=disable`, maps DCU's exit codes 1 and 5 to 3010 and 500 (no updates) to success, and
+depends on a Dell Command | Update package (`dellcommandupdate` by default).
+
+## Before you rely on it
+
+- **Internal feeds only.** Driver packs are Dell's software and run to several gigabytes. Host the
+  pack files and the packages on your own feed (ProGet, Nexus, Artifactory, a file share), never the
+  Chocolatey community repository.
+- **Upload the pack under its catalog name.** With `-BaseUrl`, the package downloads
+  `<BaseUrl>/<pack file name>`. Use `Save-DellDriverPack` to fetch and verify it, then upload that file.
+- **No feature-update granularity.** The catalog has one `Windows11` pack per systemID, not one per
+  24H2 or 25H2.
+- **Two models can map to one ID.** Across the live catalog, one pair of current packs (two
+  different Latitude 7350s) would get the same generated ID. Pass `-PackageId` for those.
+- **Test a package on one machine first.** The unit tests cover the module and check the generated
+  scripts parse, but they do not install drivers on hardware.
 
 ## Building
 
@@ -57,6 +131,13 @@ git push origin v0.1.0
 GitVersion derives, publishes to the PowerShell Gallery, and creates a GitHub release with
 generated notes. GitVersion's `next-version` in `GitVersion.yml` sets the version until the first
 tag exists.
+
+## Credits
+
+Inspired by the Dell section of Chocolatey's
+["Deploy Drivers Dependably"](https://github.com/chocolatey-community/chocolatey-webinars/tree/main/DeployDriversDependably)
+webinar, which showed driver packs as Chocolatey packages. This is a clean-room rewrite, built from Dell's
+catalog schema and Dell, Microsoft and Chocolatey documentation, and shares no code with the webinar.
 
 ## License
 
