@@ -15,3 +15,7 @@ All notable changes to this project are documented here. The format follows
   per-INF pnputil staging and exit code 3010 in place of restarts.
 - PSScriptAnalyzer settings with Windows PowerShell 5.1 compatibility rules, and pinned build
   dependencies.
+- `New-DellChocolateyPackage -AutoUpdate` writes a Chocolatey-AU `update.ps1` that moves the
+  package to Dell's newer packs, saving each verified pack to `-PackPath` (and to an optional
+  `au_PublishDellPack` hook) before building the package that points at it.
+- A `PackageVersion` property on `Get-DellDriverPack` output: the version a package of that pack gets.

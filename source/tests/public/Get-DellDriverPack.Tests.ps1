@@ -90,6 +90,7 @@ Describe 'Get-DellDriverPack: Unit' -Tag Unit {
             $pack.Format | Should -Be 'exe'
             $pack.VendorVersion | Should -Be '1.0'
             $pack.DellVersion | Should -Be 'A13'
+            $pack.PackageVersion | Should -Be '1.0.13'
             $pack.Released | Should -Be ([datetime] '2026-11-06T00:05:09')
             $pack.Size | Should -Be 3861066952
         }

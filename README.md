@@ -66,6 +66,46 @@ pinned set of drivers, it applies whatever Dell currently lists for the model wi
 `-reboot=disable`, maps DCU's exit codes 1 and 5 to 3010 and 500 (no updates) to success, and
 depends on a Dell Command | Update package (`dellcommandupdate` by default).
 
+## Keeping packages current with Chocolatey-AU
+
+`New-DellChocolateyPackage -AutoUpdate` also writes a
+[Chocolatey-AU](https://github.com/chocolatey-community/chocolatey-au) `update.ps1` beside the
+nuspec. It sits outside `tools`, so it is not packed into the `.nupkg`. Each run looks up the newest
+pack for the package's first systemID, Windows release and architecture. When Dell has released a
+newer revision, the script:
+
+1. downloads it and checks it against the catalog's SHA256 (`Save-DellDriverPack`);
+2. for a `-BaseUrl` package, saves it to `-PackPath`, the folder behind `-BaseUrl`, so it is on
+   the feed before the package that points at it. If you define a global `au_PublishDellPack`
+   function, the script calls it with the saved pack, so you can upload it anywhere else (a ProGet
+   asset directory, Artifactory);
+3. renders the package afresh with `New-DellChocolateyPackage`, rather than patching it with
+   regexes, and lets AU set the version and run `choco pack`.
+
+```powershell
+Install-Module Chocolatey-AU   # on the build server, beside DellChocolatier
+
+# Once per model: start the package from the current pack
+Get-DellDriverPack -SystemId 0CB9 -OperatingSystem Windows11 -Latest |
+    Save-DellDriverPack -Path \\files\dell-packs |
+    New-DellChocolateyPackage -BaseUrl https://files.example.com/dell-packs -OutputPath D:\au-packages `
+        -AutoUpdate -PackPath \\files\dell-packs
+
+# On a schedule: update every package and push what changed
+Set-Location D:\au-packages
+$env:au_PushUrl = 'https://proget.example.com/nuget/choco/'
+$env:api_key = '<feed API key>'
+Update-AUPackages -Options ([ordered] @{ Push = $true; NoCheckChocoVersion = $true })
+```
+
+`update.ps1` calls `Update-Package -ChecksumFor none -NoCheckChocoVersion`. The first is needed
+because AU's automatic checksum runs `chocolateyInstall.ps1`, which would download the pack on the
+build server and fail its systemID guard there; the SHA256 comes from Dell's catalog instead. The
+second is needed because otherwise AU checks the version against the community repository, not
+your feed. `-Embed` packages work the same way, with the new pack replacing the old one in
+`tools`. If you keep the package folders in git, ignore `*.nupkg` and the embedded `tools/*.exe` and
+`tools/*.cab` files.
+
 ## Before you rely on it
 
 - **Internal feeds only.** Driver packs are Dell's software and run to several gigabytes. Host the

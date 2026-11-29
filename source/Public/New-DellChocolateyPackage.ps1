@@ -21,6 +21,13 @@ function New-DellChocolateyPackage {
         Driver packs are Dell's software and run to several gigabytes: publish the packages to
         an internal feed, never the community repository.
 
+        With -AutoUpdate, the package folder also gets a Chocolatey-AU update.ps1. Each run looks
+        up the newest pack for the package's systemID, Windows release and architecture; when
+        Dell has released a newer one, it downloads and verifies that pack, renders the package
+        afresh and packs it. A package that downloads its pack from -BaseUrl needs -PackPath: the
+        folder behind -BaseUrl (a file share your web server or feed serves, say), where the
+        verified pack is saved before the package that points at it is built.
+
     .EXAMPLE
         Get-DellDriverPack -SystemId 0CB9 -OperatingSystem Windows11 -Latest |
             New-DellChocolateyPackage -BaseUrl https://proget.example.com/endpoints/dell/content -OutputPath D:\Packages -Pack
@@ -34,6 +41,16 @@ function New-DellChocolateyPackage {
             New-DellChocolateyPackage -Embed -OutputPath D:\Packages -Pack
 
         Builds a self-contained package with the verified pack inside it.
+
+    .EXAMPLE
+        Get-DellDriverPack -SystemId 0CB9 -OperatingSystem Windows11 -Latest |
+            Save-DellDriverPack -Path \\files\dell-packs |
+            New-DellChocolateyPackage -BaseUrl https://files.example.com/dell-packs -OutputPath D:\au-packages -AutoUpdate -PackPath \\files\dell-packs
+
+        Builds a package Chocolatey-AU keeps current. Later, from D:\au-packages:
+
+        $env:au_PushUrl = 'https://proget.example.com/nuget/choco/'
+        Update-AUPackages -Options ([ordered] @{ Push = $true; NoCheckChocoVersion = $true })
     #>
     [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Url')]
     [OutputType([System.IO.DirectoryInfo], [System.IO.FileInfo])]
@@ -73,6 +90,12 @@ function New-DellChocolateyPackage {
         # Also run choco pack and return the .nupkg
         [switch] $Pack,
 
+        # Also write a Chocolatey-AU update.ps1 that moves the package to Dell's newer packs
+        [switch] $AutoUpdate,
+
+        # With -AutoUpdate: the folder update.ps1 saves verified packs to; the folder behind -BaseUrl
+        [string] $PackPath,
+
         # Replace an existing package folder
         [switch] $Force
     )
@@ -80,6 +103,10 @@ function New-DellChocolateyPackage {
     begin {
         if ($BaseUrl -and $BaseUrl.Scheme -ne 'https') {
             Write-Warning "$BaseUrl is not HTTPS. Chocolatey still verifies the SHA256, but use HTTPS where the feed supports it."
+        }
+        # Otherwise an update would build a package pointing at a pack that is not on the feed
+        if ($AutoUpdate -and $BaseUrl -and -not $PackPath) {
+            throw '-AutoUpdate with -BaseUrl needs -PackPath: the folder behind -BaseUrl, where update.ps1 saves each new pack.'
         }
         $seen = 0
     }
@@ -93,6 +120,9 @@ function New-DellChocolateyPackage {
                 }
                 if ($Embed -and -not ($driverPack.PSObject.Properties['Path'] -and (Test-Path -LiteralPath $driverPack.Path))) {
                     throw '-Embed needs the downloaded pack: pipe it through Save-DellDriverPack first.'
+                }
+                if ($AutoUpdate -and -not $driverPack.SystemId) {
+                    throw '-AutoUpdate tracks a pack by systemID, and this pack lists none (WinPE packs do not).'
                 }
 
                 $osSlug = $driverPack.OperatingSystem -replace '^Windows', 'win'
@@ -163,6 +193,29 @@ function New-DellChocolateyPackage {
 
                 if ($Embed) {
                     Copy-Item -LiteralPath $driverPack.Path -Destination (Join-Path $toolsDir $driverPack.Name)
+                }
+
+                if ($AutoUpdate) {
+                    $baseUrlText = ''
+                    if ($BaseUrl) {
+                        $baseUrlText = $BaseUrl.AbsoluteUri
+                    }
+                    # Beside the nuspec, not in tools, so it is not packed into the .nupkg
+                    $updateParams = @{
+                        Name        = 'driverpack\update.ps1'
+                        Destination = Join-Path $packageDir 'update.ps1'
+                        # update.ps1 looks up the newest pack for the first systemID on each run
+                        Token       = @{
+                            SystemId        = @($driverPack.SystemId)[0] -replace "'", "''"
+                            OperatingSystem = $driverPack.OperatingSystem -replace "'", "''"
+                            Architecture    = $driverPack.Architecture -replace "'", "''"
+                            BaseUrl         = $baseUrlText -replace "'", "''"
+                            PackPath        = $PackPath -replace "'", "''"
+                            Author          = $Author -replace "'", "''"
+                            Owner           = $Owner -replace "'", "''"
+                        }
+                    }
+                    Expand-Template @updateParams
                 }
 
                 if ($Pack) {

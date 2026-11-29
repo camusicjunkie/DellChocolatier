@@ -46,6 +46,14 @@ function ConvertTo-DellDriverPack {
     if ($sha256) {
         $sha256Value = $sha256.InnerText.Trim()
     }
+    # On the pack so Chocolatey-AU's update.ps1 can compare it with the nuspec before downloading
+    $packageVersion = $null
+    try {
+        $packageVersion = ConvertTo-ChocolateyVersion -VendorVersion $Node.GetAttribute('vendorVersion') -DellVersion $Node.GetAttribute('dellVersion')
+    }
+    catch {
+        Write-Verbose "No package version for $($Node.GetAttribute('path')): $($_.Exception.Message)"
+    }
 
     [pscustomobject] @{
         PSTypeName      = 'DellChocolatier.DriverPack'
@@ -59,6 +67,7 @@ function ConvertTo-DellDriverPack {
         Model           = [string[]] @($models | ForEach-Object { $_.GetAttribute('name') } | Select-Object -Unique)
         VendorVersion   = $Node.GetAttribute('vendorVersion')
         DellVersion     = $Node.GetAttribute('dellVersion')
+        PackageVersion  = $packageVersion
         Released        = $released
         Size            = [long] $Node.GetAttribute('size')
         Sha256          = $sha256Value

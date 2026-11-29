@@ -11,7 +11,7 @@ Describe 'DellChocolatier module: Unit' -Tag Unit {
 
     It 'Ships every template with the built module' {
         foreach ($template in 'package.nuspec', 'driverpack\chocolateyInstall.ps1', 'driverpack\chocolateyUninstall.ps1',
-            'dcu\chocolateyInstall.ps1', 'dcu\chocolateyUninstall.ps1') {
+            'driverpack\update.ps1', 'dcu\chocolateyInstall.ps1', 'dcu\chocolateyUninstall.ps1') {
             Join-Path $moduleInfo.ModuleBase "templates\$template" | Should -Exist
         }
     }
