@@ -31,7 +31,7 @@ PowerShell 7. Packing and pushing need [Chocolatey CLI](https://chocolatey.org/i
 | `Get-DellSystem` | Reads a computer's SystemSKUNumber (Dell's systemID), model, Windows release and architecture, locally or over a CIM session |
 | `Save-DellCatalog` | Downloads `DriverPackCatalog.cab` over HTTPS, refuses it unless Dell signed it, extracts and caches the XML |
 | `Get-DellDriverPack` | Finds packs by systemID (or model name), operating system and architecture; `-Latest` keeps the newest |
-| `Save-DellDriverPack` | Downloads packs and keeps them only if their SHA256 matches the catalog; re-verifies copies already on disk |
+| `Save-DellDriverPack` | Downloads packs with BITS (progress, resume after Ctrl+C or a dropped connection) and keeps them only if their SHA256 matches the catalog; re-verifies copies already on disk |
 | `Expand-DellDriverPack` | Extracts a `.cab` pack with `expand.exe`, or a Dell-signed `.exe` pack with `/s /e=`, and checks INFs came out |
 | `New-DellChocolateyPackage` | Renders and optionally packs a package per driver pack, downloading from an internal URL or with the pack embedded |
 | `New-DellCommandUpdatePackage` | Renders a package that runs Dell Command \| Update's `dcu-cli /applyUpdates` instead of a fixed pack |

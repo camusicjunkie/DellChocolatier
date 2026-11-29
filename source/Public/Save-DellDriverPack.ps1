@@ -13,6 +13,12 @@ function Save-DellDriverPack {
         Expand-DellDriverPack or New-DellChocolateyPackage -Embed. Packs run to several
         gigabytes; use -WhatIf to see what would be downloaded.
 
+        Downloads go through BITS, with a progress bar. BITS rides out dropped connections and
+        resumes rather than restarting, and a download stopped with Ctrl+C is left suspended:
+        running the same command again picks it up where it stopped. Where BITS cannot run, such
+        as a remote session, a plain HTTP download takes over, resuming from the .partial file on
+        each retry.
+
     .EXAMPLE
         Get-DellSystem | Get-DellDriverPack -Latest | Save-DellDriverPack -Path D:\DriverPacks
 
@@ -58,7 +64,7 @@ function Save-DellDriverPack {
                 }
 
                 if (-not $verified) {
-                    $size = '{0:N1} GB' -f ($pack.Size / 1GB)
+                    $size = if ($pack.Size -ge 1GB) { '{0:N1} GB' -f ($pack.Size / 1GB) } else { '{0:N0} MB' -f ($pack.Size / 1MB) }
                     if (-not $PSCmdlet.ShouldProcess($pack.Uri, "Download $size to $Path")) {
                         continue
                     }
